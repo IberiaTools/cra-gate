@@ -1,0 +1,32 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-30T10:00:00Z",
+    "tools": [{ "vendor": "AnnexGate", "name": "cdxgen" }],
+    "component": { "name": "node-edge-service", "version": "1.4.2", "type": "application" }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:npm/zod@3.23.8",
+      "type": "library",
+      "name": "zod",
+      "version": "3.23.8",
+      "purl": "pkg:npm/zod@3.23.8",
+      "supplier": { "name": "Colinhacks" },
+      "licenses": [{ "license": { "id": "MIT" } }],
+      "hashes": [{ "alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+    },
+    {
+      "bom-ref": "pkg:npm/hono@4.6.10",
+      "type": "library",
+      "name": "hono",
+      "version": "4.6.10",
+      "purl": "pkg:npm/hono@4.6.10",
+      "supplier": { "name": "Hono Contributors" },
+      "licenses": [{ "license": { "id": "MIT" } }],
+      "hashes": [{ "alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }]
+    }
+  ]
+}
