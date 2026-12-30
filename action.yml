@@ -1,5 +1,5 @@
-name: "CRA-Gate — EU Cyber Resilience Act SBOM & Article 14 Gate"
-description: "Validate CycloneDX/SPDX SBOMs against BSI TR-03183-2, flag CISA KEV Article 14 triggers, emit SARIF 2.1.0, and draft ENISA SRP & Annex VII dossiers."
+name: "CRA-Gate EU CRA SBOM Gate"
+description: "Validate CycloneDX/SPDX SBOMs for EU CRA Art. 14 & BSI TR-03183-2, flag CISA KEV exploits, emit SARIF & Annex VII."
 author: "AnnexGate Tools"
 branding:
   icon: "shield"
