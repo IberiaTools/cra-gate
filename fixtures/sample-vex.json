@@ -1,0 +1,14 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "author": "AnnexGate Tools",
+  "timestamp": "2026-12-30T12:00:00Z",
+  "statements": [
+    {
+      "vulnerability": { "name": "CVE-2026-50001" },
+      "products": [{ "@id": "pkg:npm/legacy-xml-parser@0.9.4" }],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "External entity resolution disabled strictly at build time."
+    }
+  ]
+}
