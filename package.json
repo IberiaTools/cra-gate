@@ -1,0 +1,36 @@
+{
+  "name": "@annexgate/cra-gate",
+  "version": "0.1.0",
+  "description": "EU Cyber Resilience Act (CRA) Article 14 & BSI TR-03183-2 SBOM validator CLI, GitHub Action, and local MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "cra-gate": "./src/cli.ts",
+    "cra-gate-mcp": "./src/mcp.ts"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "test": "node --test test/cra_gate.test.ts",
+    "qa": "python tools/qa_verify.py"
+  },
+  "keywords": [
+    "eu-cra",
+    "cyber-resilience-act",
+    "enisa-srp",
+    "bsi-tr-03183-2",
+    "sbom",
+    "cyclonedx",
+    "spdx",
+    "sarif",
+    "mcp",
+    "github-action"
+  ],
+  "author": "AnnexGate Tools",
+  "homepage": "https://github.com/IberiaTools/cra-gate",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IberiaTools/cra-gate"
+  }
+}
