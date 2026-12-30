@@ -1,0 +1,138 @@
+name: "CRA-Gate — EU Cyber Resilience Act SBOM & Article 14 Gate"
+description: "Validate CycloneDX/SPDX SBOMs against BSI TR-03183-2, flag CISA KEV Article 14 triggers, emit SARIF 2.1.0, and draft ENISA SRP & Annex VII dossiers."
+author: "AnnexGate Tools"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  sbom-path:
+    description: "Path to CycloneDX JSON, SPDX JSON, package-lock.json, requirements.txt, pyproject.toml, Cargo.lock, or go.mod"
+    required: true
+  vex-path:
+    description: "Optional path to OpenVEX JSON or waiver file"
+    required: false
+    default: ""
+  fail-on-kev:
+    description: "Exit non-zero when an unwaived CISA KEV vulnerability triggers CRA Article 14"
+    required: false
+    default: "true"
+  min-bsi-score:
+    description: "Minimum BSI TR-03183-2 completeness score (0-100)"
+    required: false
+    default: "70"
+  sarif-output:
+    description: "Output path for SARIF 2.1.0 report"
+    required: false
+    default: "cra-gate.sarif.json"
+  polar-license-key:
+    description: "Optional Polar.sh Pro license key (Solo/Team) for ENISA SRP & Annex VII dossier export"
+    required: false
+    default: ""
+  polar-org-id:
+    description: "Optional Polar.sh organization ID for license validation"
+    required: false
+    default: ""
+  generate-dossier:
+    description: "Generate Annex VII HTML technical dossier (requires Pro license key)"
+    required: false
+    default: "false"
+  dossier-lang:
+    description: "EU Declaration of Conformity template language: en, de, fr, es, pt"
+    required: false
+    default: "en"
+  enisa-srp-output:
+    description: "Optional output path for 41-field ENISA SRP Article 14 draft JSON"
+    required: false
+    default: ""
+  offline:
+    description: "Run offline without contacting OSV.dev or CISA KEV"
+    required: false
+    default: "false"
+
+outputs:
+  bsi-score:
+    description: "BSI TR-03183-2 score (0-100)"
+    value: ${{ steps.run-gate.outputs.bsi_score }}
+  kev-count:
+    description: "Number of unwaived CISA KEV matches"
+    value: ${{ steps.run-gate.outputs.kev_count }}
+  article14-triggered:
+    description: "true if CRA Article 14 24h notification clock is triggered"
+    value: ${{ steps.run-gate.outputs.article14_triggered }}
+  sarif-path:
+    description: "Path to emitted SARIF 2.1.0 report"
+    value: ${{ steps.run-gate.outputs.sarif_path }}
+  dossier-path:
+    description: "Path to emitted Annex VII dossier HTML (if generated)"
+    value: ${{ steps.run-gate.outputs.dossier_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js 22+
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Run CRA-Gate
+      id: run-gate
+      shell: bash
+      env:
+        CRA_SBOM_PATH: ${{ inputs.sbom-path }}
+        CRA_VEX_PATH: ${{ inputs.vex-path }}
+        CRA_FAIL_ON_KEV: ${{ inputs.fail-on-kev }}
+        CRA_MIN_BSI_SCORE: ${{ inputs.min-bsi-score }}
+        CRA_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        CRA_POLAR_KEY: ${{ inputs.polar-license-key }}
+        CRA_POLAR_ORG: ${{ inputs.polar-org-id }}
+        CRA_GENERATE_DOSSIER: ${{ inputs.generate-dossier }}
+        CRA_DOSSIER_LANG: ${{ inputs.dossier-lang }}
+        CRA_ENISA_SRP_OUTPUT: ${{ inputs.enisa-srp-output }}
+        CRA_OFFLINE: ${{ inputs.offline }}
+      run: |
+        set -euo pipefail
+        ARGS=(audit "$CRA_SBOM_PATH" --min-bsi "$CRA_MIN_BSI_SCORE" --json)
+        if [[ -n "$CRA_VEX_PATH" ]]; then ARGS+=(--vex "$CRA_VEX_PATH"); fi
+        if [[ "$CRA_FAIL_ON_KEV" == "true" ]]; then ARGS+=(--fail-on-kev); fi
+        if [[ "$CRA_OFFLINE" == "true" ]]; then ARGS+=(--offline); fi
+        if [[ -n "$CRA_POLAR_KEY" ]]; then ARGS+=(--polar-key "$CRA_POLAR_KEY"); fi
+        if [[ -n "$CRA_POLAR_ORG" ]]; then ARGS+=(--polar-org "$CRA_POLAR_ORG"); fi
+
+        node "${{ github.action_path }}/src/cli.ts" sarif "$CRA_SBOM_PATH" \
+          --out "$CRA_SARIF_OUTPUT" \
+          ${CRA_OFFLINE:+$([[ "$CRA_OFFLINE" == "true" ]] && echo "--offline" || echo "")} \
+          --min-bsi "$CRA_MIN_BSI_SCORE" || true
+
+        echo "sarif_path=$CRA_SARIF_OUTPUT" >> "$GITHUB_OUTPUT"
+
+        DOSSIER_PATH=""
+        if [[ "$CRA_GENERATE_DOSSIER" == "true" ]]; then
+          DOSSIER_PATH="cra-annex-vii-dossier.html"
+          node "${{ github.action_path }}/src/cli.ts" dossier "$CRA_SBOM_PATH" \
+            --lang "$CRA_DOSSIER_LANG" \
+            --out "$DOSSIER_PATH" \
+            ${CRA_POLAR_KEY:+--polar-key "$CRA_POLAR_KEY"} \
+            ${CRA_POLAR_ORG:+--polar-org "$CRA_POLAR_ORG"} \
+            $([[ "$CRA_OFFLINE" == "true" ]] && echo "--offline" || echo "")
+        fi
+        echo "dossier_path=$DOSSIER_PATH" >> "$GITHUB_OUTPUT"
+
+        if [[ -n "$CRA_ENISA_SRP_OUTPUT" ]]; then
+          node "${{ github.action_path }}/src/cli.ts" enisa-srp "$CRA_SBOM_PATH" \
+            --out "$CRA_ENISA_SRP_OUTPUT" \
+            ${CRA_POLAR_KEY:+--polar-key "$CRA_POLAR_KEY"} \
+            ${CRA_POLAR_ORG:+--polar-org "$CRA_POLAR_ORG"} \
+            $([[ "$CRA_OFFLINE" == "true" ]] && echo "--offline" || echo "")
+        fi
+
+        EXIT_CODE=0
+        OUT_JSON="$(node "${{ github.action_path }}/src/cli.ts" "${ARGS[@]}")" || EXIT_CODE=$?
+        BSI_SCORE="$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.summary.bsiScore);' "$OUT_JSON")"
+        KEV_COUNT="$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.summary.kevCount);' "$OUT_JSON")"
+        ART14="$(node -e 'const d = JSON.parse(process.argv[1]); console.log(d.summary.article14Triggered);' "$OUT_JSON")"
+
+        echo "bsi_score=$BSI_SCORE" >> "$GITHUB_OUTPUT"
+        echo "kev_count=$KEV_COUNT" >> "$GITHUB_OUTPUT"
+        echo "article14_triggered=$ART14" >> "$GITHUB_OUTPUT"
+        exit "$EXIT_CODE"
