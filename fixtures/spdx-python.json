@@ -1,0 +1,29 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "eu-invoice-worker",
+  "creationInfo": {
+    "created": "2026-12-30T08:30:00Z",
+    "creators": ["Tool: syft-1.15.0"]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-fastapi",
+      "name": "fastapi",
+      "versionInfo": "0.115.0",
+      "supplier": "Organization: Tiangolo",
+      "licenseConcluded": "MIT",
+      "checksums": [{ "algorithm": "SHA256", "checksumValue": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }],
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:pypi/fastapi@0.115.0" }]
+    },
+    {
+      "SPDXID": "SPDXRef-pypdf",
+      "name": "report-engine-agpl",
+      "versionInfo": "2.1.0",
+      "supplier": "Organization: Example OSS",
+      "licenseConcluded": "AGPL-3.0-only",
+      "checksums": [{ "algorithm": "SHA256", "checksumValue": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }],
+      "externalRefs": [{ "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:pypi/report-engine-agpl@2.1.0" }]
+    }
+  ]
+}
