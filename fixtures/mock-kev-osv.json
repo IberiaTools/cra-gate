@@ -1,0 +1,26 @@
+{
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2026-50001",
+      "vendorProject": "LegacyOrg",
+      "product": "legacy-xml-parser",
+      "vulnerabilityName": "XXE Remote Read Vulnerability",
+      "dateAdded": "2026-12-18",
+      "dueDate": "2027-01-08",
+      "requiredAction": "Upgrade to 0.9.9 or disable DTD processing.",
+      "shortDescription": "Improper restriction of XML external entity reference."
+    }
+  ],
+  "osvByRef": {
+    "pkg:npm/legacy-xml-parser@0.9.4": [
+      {
+        "id": "GHSA-demo-5001",
+        "aliases": ["CVE-2026-50001"],
+        "summary": "XML external entity injection in legacy-xml-parser",
+        "severity": "CRITICAL",
+        "cvssScore": 9.8,
+        "fixedVersion": "0.9.9"
+      }
+    ]
+  }
+}
